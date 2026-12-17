@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAGNET MATES – Bản chơi thử</title>
+<meta name="claude:search" content="Game giải đố vật lý 2D chơi trên trình duyệt: điều khiển hai nhân vật nam châm Mag (cực Bắc, đỏ) và Net (cực Nam, xanh), dùng lực hút và lực đẩy để vượt vực, kéo khối sắt, mở cửa và tới cổng thoát. Sáu màn chơi, menu, hướng dẫn, thư viện asset cho họa sĩ. Phong cách hoạt hình nhiều màu, side view.">
+
+<meta name="description" content="MAGNET MATES – game giải đố vật lý 2D về hai người bạn nam châm Mag (cực Bắc) và Net (cực Nam). Bản prototype chơi trên trình duyệt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M14 8h12v26a6 6 0 0 0 12 0V8h12v26a18 18 0 0 1-36 0z' fill='%23FF5A36'/%3E%3Cpath d='M38 8h12v10H38z' fill='%232EC5FF'/%3E%3Cpath d='M14 8h12v10H14z' fill='%23D5DEE9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <!-- UI_03 HUD gameplay -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-level" data-ui="UI_03_01"><span id="hud-lvnum">01</span><div><b id="hud-lvname">LÀM QUEN</b><small id="hud-obj">Mục tiêu</small></div></div>
+        <div class="hud-stats" data-ui="UI_03_02"><span>⏱ <b id="hud-time">0:00</b></span><span>✖ <b id="hud-fails">0</b></span></div>
+        <div class="hud-btns" data-ui="UI_03_03">
+          <button class="icon-btn" id="btn-guide-hud" title="Hướng dẫn (H)">?</button>
+          <button class="icon-btn" id="btn-restart" title="Chơi lại (R)">↻</button>
+          <button class="icon-btn" id="btn-pause" title="Tạm dừng (Esc)">❚❚</button>
+        </div>
+      </div>
+      <div class="hud-chars" data-ui="UI_03_04">
+        <div class="ccard mag" id="card-MAG"><div class="pole" id="pole-MAG">N</div><div class="cinfo"><b>MAG</b><div class="ebar"><i id="en-MAG"></i></div><small id="st-MAG">Sẵn sàng</small></div></div>
+        <div class="ccard net" id="card-NET"><div class="pole" id="pole-NET">S</div><div class="cinfo"><b>NET</b><div class="ebar"><i id="en-NET"></i></div><small id="st-NET">Sẵn sàng</small></div></div>
+      </div>
+      <div class="hint-bar" id="hint-bar" data-ui="UI_03_05"><span class="hint-ico">💡</span><span id="hint-text"></span></div>
+      <div class="keys-bar" data-ui="UI_03_06"><kbd>Tab</kbd> đổi nhân vật <kbd>Chuột trái</kbd> lực từ <kbd>Q</kbd>/<kbd>Chuột phải</kbd> đổi cực <kbd>S</kbd> neo <kbd>E</kbd> tương tác <kbd>R</kbd> chơi lại <kbd>Esc</kbd> tạm dừng</div>
+    </div>
+
+    <!-- UI_01 Menu chính -->
+    <div id="scr-menu" class="screen">
+      <div class="menu-box">
+        <div class="logo" data-ui="UI_01_01"><span class="lg-n">MAGNET</span> <span class="lg-s">MATES</span></div>
+        <p class="tagline">Hai người bạn nam châm – một Bắc, một Nam – cùng nhau hút, đẩy và vượt qua xưởng từ bỏ hoang.</p>
+        <div class="menu-chars" data-ui="UI_01_02"><canvas id="menu-art" width="360" height="150"></canvas></div>
+        <div class="menu-btns" data-ui="UI_01_03">
+          <button class="btn big primary" id="btn-play">CHƠI</button>
+          <button class="btn" id="btn-levels">CHỌN MÀN</button>
+          <button class="btn" id="btn-guide">HƯỚNG DẪN</button>
+          <button class="btn" id="btn-settings">CÀI ĐẶT</button>
+          <button class="btn" id="btn-gallery">THƯ VIỆN ASSET</button>
+        </div>
+        <p class="ver" id="ver-label">Phiên bản prototype</p>
+      </div>
+    </div>
+
+    <!-- UI_02 Chọn màn -->
+    <div id="scr-levels" class="screen hidden">
+      <div class="panel wide">
+        <h2>CHỌN MÀN CHƠI</h2>
+        <div class="level-grid" id="level-grid" data-ui="UI_02_01"></div>
+        <div class="row"><button class="btn" data-back="menu">← Quay lại</button></div>
+      </div>
+    </div>
+
+    <!-- UI_04 Hướng dẫn -->
+    <div id="scr-guide" class="screen hidden">
+      <div class="panel wide guide">
+        <h2>HƯỚNG DẪN CHƠI</h2>
+        <div class="guide-cols">
+          <div>
+            <h3>Điều khiển</h3>
+            <table class="ktable" data-ui="UI_04_01">
+              <tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>Di chuyển</td></tr>
+              <tr><td><kbd>W</kbd> / <kbd>Space</kbd> / <kbd>↑</kbd></td><td>Nhảy (giữ lâu nhảy cao hơn)</td></tr>
+              <tr><td><kbd>Tab</kbd></td><td>Đổi nhân vật đang điều khiển</td></tr>
+              <tr><td><kbd>Chuột trái</kbd> (giữ)</td><td>Phát lực từ theo hướng con trỏ</td></tr>
+              <tr><td><kbd>Q</kbd> / <kbd>Chuột phải</kbd></td><td>Đổi cực Bắc ↔ Nam</td></tr>
+              <tr><td><kbd>S</kbd> / <kbd>↓</kbd></td><td>Neo chân / bỏ neo (khi đứng trên nền)</td></tr>
+              <tr><td><kbd>E</kbd></td><td>Tương tác cần gạt</td></tr>
+              <tr><td><kbd>R</kbd></td><td>Chơi lại màn</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>Tạm dừng</td></tr>
+              <tr><td><kbd>F2</kbd></td><td>Hiện mã asset (dành cho họa sĩ)</td></tr>
+            </table>
+          </div>
+          <div>
+            <h3>Quy tắc lực từ</h3>
+            <ul class="rules" data-ui="UI_04_02">
+              <li><b class="cn">Bắc</b> + <b class="cs">Nam</b> → <b>HÚT</b> nhau. <b class="cn">Bắc</b> + <b class="cn">Bắc</b> hoặc <b class="cs">Nam</b> + <b class="cs">Nam</b> → <b>ĐẨY</b> nhau.</li>
+              <li>Vật <b>xám</b> là sắt trung tính: chỉ bị <b>hút</b>. Vật có <b>vạch màu</b> là vật nhiễm từ, theo đúng cực.</li>
+              <li>Bình thường, <b>mục tiêu</b> bị kéo/đẩy còn người phát lực đứng vững.</li>
+              <li>Nếu mục tiêu <b>cố định</b> (đang neo, cọc sắt, hoặc bị ép xuống nền), lực <b>dội ngược</b>: chính bạn bay đi.</li>
+              <li>Lực mạnh nhất ở gần và yếu dần tới hết tầm. <b class="cn">Mag</b>: lực mạnh, tầm ngắn (220). <b class="cs">Net</b>: lực nhẹ, tầm xa (320).</li>
+              <li>Dùng lực tốn <b>năng lượng</b>. Cạn năng lượng sẽ bị <b>quá nhiệt</b> 1,2 giây.</li>
+              <li>Thắng: đưa <b>cả hai</b> vào Cổng thoát. Thua: rơi xuống vực, chạm gai hoặc con lăn điện.</li>
+              <li>Sao ★: hoàn thành • về đích trong thời gian chuẩn • không thất bại lần nào.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="row"><button class="btn primary" id="btn-guide-close">Đã hiểu</button></div>
+      </div>
+    </div>
+
+    <!-- UI_09 Cài đặt -->
+    <div id="scr-settings" class="screen hidden">
+      <div class="panel">
+        <h2>CÀI ĐẶT</h2>
+        <label class="opt" data-ui="UI_09_01"><input type="checkbox" id="set-sound"> Âm thanh</label>
+        <label class="opt" data-ui="UI_09_02">Âm lượng <input type="range" id="set-volume" min="0" max="100"></label>
+        <label class="opt" data-ui="UI_09_03"><input type="checkbox" id="set-hints"> Hiện gợi ý hướng dẫn</label>
+        <label class="opt" data-ui="UI_09_04"><input type="checkbox" id="set-labels"> Hiện mã asset trên màn chơi (F2)</label>
+        <label class="opt" data-ui="UI_09_05"><input type="checkbox" id="set-debug"> Hiện tầm lực và hộp va chạm (F3)</label>
+        <div class="row"><button class="btn danger" id="btn-reset" data-ui="UI_09_06">Xóa dữ liệu & chơi lại từ đầu</button></div>
+        <div class="row"><button class="btn primary" id="btn-settings-close">Xong</button></div>
+      </div>
+    </div>
+
+    <!-- UI_05 Tạm dừng -->
+    <div id="scr-pause" class="screen dim hidden">
+      <div class="panel">
+        <h2>TẠM DỪNG</h2>
+        <div class="col-btns">
+          <button class="btn primary" id="btn-resume">Tiếp tục</button>
+          <button class="btn" id="btn-p-restart">Chơi lại màn</button>
+          <button class="btn" id="btn-p-guide">Hướng dẫn</button>
+          <button class="btn" id="btn-p-settings">Cài đặt</button>
+          <button class="btn" id="btn-p-levels">Chọn màn</button>
+          <button class="btn" id="btn-p-menu">Menu chính</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UI_06 Chiến thắng / UI_08 Chọn màn tiếp theo -->
+    <div id="scr-win" class="screen dim hidden">
+      <div class="panel win">
+        <h2 id="win-title">HOÀN THÀNH MÀN!</h2>
+        <div class="stars" id="win-stars" data-ui="UI_06_01"></div>
+        <div class="win-stats" data-ui="UI_06_02">
+          <div>Thời gian<b id="win-time">0:00</b><small id="win-par"></small></div>
+          <div>Thất bại<b id="win-fails">0</b></div>
+        </div>
+        <div class="col-btns" data-ui="UI_08_01">
+          <button class="btn primary" id="btn-next">Màn tiếp theo →</button>
+          <button class="btn" id="btn-w-restart">Chơi lại</button>
+          <button class="btn" id="btn-w-levels">Chọn màn</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UI_07 Thất bại -->
+    <div id="scr-fail" class="screen dim hidden">
+      <div class="panel fail">
+        <h2>THẤT BẠI!</h2>
+        <p id="fail-reason" data-ui="UI_07_01"></p>
+        <div class="col-btns">
+          <button class="btn primary" id="btn-respawn">Hồi sinh (Space)</button>
+          <button class="btn" id="btn-f-restart">Chơi lại màn (R)</button>
+          <button class="btn" id="btn-f-menu">Menu chính</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UI_10 Thẻ cơ chế mới -->
+    <div id="scr-intro" class="screen dim hidden">
+      <div class="panel intro">
+        <div class="intro-tag">MÀN <span id="intro-num">01</span></div>
+        <h2 id="intro-title"></h2>
+        <p id="intro-text"></p>
+        <div class="intro-keys" id="intro-keys"></div>
+        <div class="row"><button class="btn primary big" id="btn-intro-ok">Bắt đầu!</button></div>
+      </div>
+    </div>
+
+    <!-- UI_11 Thư viện asset (dành cho họa sĩ) -->
+    <div id="scr-gallery" class="screen hidden">
+      <canvas id="gallery" width="1280" height="720"></canvas>
+      <button class="btn gallery-close" id="btn-gallery-close" data-ui="UI_11_01">← Quay lại</button>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="render.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
+
